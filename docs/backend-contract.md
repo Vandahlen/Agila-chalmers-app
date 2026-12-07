@@ -61,9 +61,12 @@ Returns the **active** questions, sorted by `order_index` ascending.
 - **Insert-only for the app.** The app's credentials can submit
   responses but never read them back. Results are read with admin
   access only.
-- **Validate input.** `study_year` must be in a sensible range,
-  `answers` must be an array referencing real question ids, and text
-  answers need a length cap.
+- **Validate input.** `study_year` must be in a sensible range
+  (Supabase uses 1–10), `answers` must be an array of 1–50 answers
+  referencing real question ids, and the total size needs a cap
+  (Supabase uses 10 kB; the app limits each text answer to 1000
+  characters). Reject with an error, but expect the app to retry
+  queued payloads, so limits must be loose enough for real answers.
 - **Limit abuse.** With only a public app key, anyone can submit
   unlimited responses. A backend with student sessions should require
   one for submitting, with a per-student-per-week limit enforced in a

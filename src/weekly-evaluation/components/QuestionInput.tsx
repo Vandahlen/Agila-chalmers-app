@@ -107,6 +107,9 @@ const QuestionInput: React.FC<QuestionInputProps> = ({
       placeholder={t.surveyTextPlaceholder}
       placeholderTextColor={theme.subText}
       multiline
+      // Keeps a response well under the 10 kB answers cap in supabase/schema.sql,
+      // which would otherwise reject the submit and retry it forever.
+      maxLength={1000}
       accessibilityLabel={t.surveyTextAccessibilityLabel}
     />
   );
