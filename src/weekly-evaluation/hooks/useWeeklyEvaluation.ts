@@ -55,7 +55,8 @@ export function useWeeklyEvaluation({
 
   useEffect(() => {
     loadQuestions();
-    flushQueue(repository);
+    // Background retry: a failure here just leaves payloads queued.
+    flushQueue(repository).catch(() => {});
   }, [loadQuestions, repository]);
 
   const currentQuestion = questions[currentStep];

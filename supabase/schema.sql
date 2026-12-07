@@ -28,6 +28,33 @@ create table if not exists public.evaluation_responses (
   created_at timestamptz not null default now()
 );
 
+-- Shape checks on what the public app key may insert. NOT VALID: applies
+-- to new rows only, so re-running never fails on existing data.
+-- ponytail: answer question_ids aren't checked against evaluation_questions
+-- (needs a trigger); add one if junk ids show up in results.
+do $$ begin
+  alter table public.evaluation_responses add constraint responses_study_year_check
+    check (study_year between 1 and 10) not valid;
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  alter table public.evaluation_responses add constraint responses_program_check
+    check (char_length(program) between 1 and 100) not valid;
+exception when duplicate_object then null;
+end $$;
+
+-- An array of 1-50 answers, at most ~10 kB in total (caps free-text spam).
+do $$ begin
+  alter table public.evaluation_responses add constraint responses_answers_check
+    check (
+      jsonb_typeof(answers) = 'array'
+      and jsonb_array_length(answers) between 1 and 50
+      and octet_length(answers::text) <= 10000
+    ) not valid;
+exception when duplicate_object then null;
+end $$;
+
 alter table public.evaluation_questions enable row level security;
 alter table public.evaluation_responses enable row level security;
 
