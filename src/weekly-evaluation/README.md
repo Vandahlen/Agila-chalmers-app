@@ -48,6 +48,9 @@ interface IEvaluationRepository {
 }
 ```
 
+For the data shapes and the rules any backend must enforce, see
+[docs/backend-contract.md](../../docs/backend-contract.md).
+
 ## Suggested Supabase schema
 
 ```sql
