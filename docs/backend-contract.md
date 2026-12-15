@@ -104,3 +104,23 @@ Unknown group -> `[]`; malformed group -> `400`; TimeEdit down -> `502`.
 student takes outside it are missing. A per-student list would need the
 student's own registrations: personal data behind a server that checks
 the host's session.
+
+## Evaluation timing: `IEvaluationTiming`
+
+Defined in `src/weekly-evaluation/services/evaluationTiming.ts`.
+`getDueAt(group, now)` says when to show this week's evaluation: after
+the programme year's last class, `null` for a week without classes, and
+Friday 15:00 if the lookup fails. The host shows the notification once
+`now >= dueAt`, once per week.
+
+`createHttpEvaluationTiming` implements it over HTTP:
+
+```
+POST { "action": "lastClass", "group": "TKDAT-2", "from": ISO, "to": ISO }
+-> 200 { "end": "2026-12-18T18:00:00.000Z" }   last class ending in the window
+-> 200 { "end": null }                         no classes that week
+-> 404                                         unknown group (app falls back)
+```
+
+`from`/`to` is the week (Monday 00:00 to Monday 00:00, device time).
+The bundled backend is the same `timeedit-study-rooms` edge function.

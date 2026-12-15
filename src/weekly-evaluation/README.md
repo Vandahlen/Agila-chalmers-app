@@ -13,7 +13,8 @@ weekly-evaluation/
 │   └── evaluation.ts                 # Question, EvaluationPayload, IEvaluationRepository
 ├── services/
 │   ├── SupabaseEvaluationRepository.ts  # Supabase implementation of IEvaluationRepository
-│   └── offlineQueue.ts               # AsyncStorage retry queue for failed submits
+│   ├── offlineQueue.ts               # AsyncStorage retry queue for failed submits
+│   └── evaluationTiming.ts           # when to show it: after the week's last class
 ├── i18n/
 │   ├── translations.ts               # EN/SV copy for this module
 │   └── I18nContext.tsx               # language state, persisted, defaults to sv
@@ -32,6 +33,14 @@ Theming and typography (`ChalmersText`, `ChalmersButton`, colors, spacing,
 (`file:../kar-ui-kit`), not from files inside this module - there's no local
 `theme/` folder or copied component here. See `kar-ui-kit/README.md` for the
 full Kårappen graphic-profile token table and type scale.
+
+## When the evaluation is shown
+
+`createHttpEvaluationTiming(...).getDueAt({ programme: 'TKDAT', year: 2 }, now)`
+returns the end of that programme year's last class this week (from
+TimeEdit), `null` in a week without classes (skip it), or Friday 15:00
+when the lookup fails. The host shows the notification once `now >= dueAt`.
+The demo `App.tsx` still shows its placeholder notification at once.
 
 ## Repository pattern (swappable backend)
 
