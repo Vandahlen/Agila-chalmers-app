@@ -77,18 +77,30 @@ Returns the **active** questions, sorted by `order_index` ascending.
 Defined in `src/student/types.ts`, used by `useStudentCourses`. See
 `src/student/README.md` for the identity handoff.
 
-### `getCourses(student: { cid }): Promise<StudentCourse[]>`
+### `getCourses(group: { programme, year }): Promise<StudentCourse[]>`
 
 ```json
 [{ "code": "TDA357", "name": "Databaser" }]
 ```
 
-Return the student's current courses. Throw on failure.
+Return the current courses of a programme year (e.g. TKDAT year 2).
+Throw on failure. Course schedules are public, so no session check is
+needed and no CID is sent.
 
-### Rules the backend must enforce
+`createHttpCourseRepository` (`src/student/HttpCourseRepository.ts`)
+implements this over HTTP:
 
-- **Students see only their own courses.** The backend must check that
-  the caller's session belongs to `cid`. An endpoint that returns any
-  student's courses for a bare CID leaks everyone's enrolments. Add the
-  host's session token to `StudentIdentity` when this is built.
-- **The CID is never stored** by agila or sent along with evaluations.
+```
+POST { "action": "courses", "group": "TKDAT-2" }
+-> 200 [{ "code": "DAT038", "name": "Datastrukturer och algoritmer" }]
+```
+
+The bundled backend is the `timeedit-study-rooms` Supabase edge function
+in Study-rooms-chalmers-app. It reads the group's TimeEdit bookings for
+the next 4 weeks and returns the course instances running today.
+Unknown group -> `[]`; malformed group -> `400`; TimeEdit down -> `502`.
+
+**Limit:** this is the programme year's common schedule. Electives the
+student takes outside it are missing. A per-student list would need the
+student's own registrations: personal data behind a server that checks
+the host's session.

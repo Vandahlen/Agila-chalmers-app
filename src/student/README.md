@@ -24,14 +24,14 @@ passes that student as a prop:
 
 ### 2. A missing ID is normal, not an error
 
-`useStudentCourses(student, repository)` returns one of:
+`useStudentCourses(group, repository)` returns one of:
 
 | Status | When | What the UI does |
 |---|---|---|
-| `no-student` | host passed `null` | hide course-based content; no error message |
+| `no-programme` | host passed `null` | hide course-based content; no error message |
 | `loading` | lookup in progress | show a spinner where courses would appear |
 | `ready` | lookup succeeded | use `courses` |
-| `error` | lookup failed (network, TimeEdit down) | same as `no-student`, plus an optional "Försök igen" calling `reload()` |
+| `error` | lookup failed (network, TimeEdit down) | same as `no-programme`, plus an optional "Försök igen" calling `reload()` |
 
 The weekly evaluation keeps working in every state: it is anonymous and
 does not need the ID. Signing out mid-lookup drops the late response.
@@ -41,16 +41,25 @@ does not need the ID. Signing out mid-lookup drops the late response.
 - Never included in `EvaluationPayload` or the offline queue (both would
   make anonymous responses traceable).
 - Never persisted by agila; the host owns the session.
-- Only sent to the course lookup (`ICourseRepository.getCourses`).
+- Not sent anywhere: the course lookup uses the programme group instead.
 
-## Open, decide when the TimeEdit docs arrive
+## Course lookup (decided)
 
-- **Who may look up whose courses.** If TimeEdit returns any student's
-  courses for a bare CID, calling it straight from the app lets anyone query
-  anyone. Then the lookup must go through a small server that checks the
-  host's session token first - add `token` to `StudentIdentity` for that.
+Courses are looked up by **programme group** (`{ programme: 'TKDAT',
+year: 2 }`), not by CID: `useStudentCourses(group, repository)`. TimeEdit
+schedules programme years publicly, so the lookup needs no personal data
+and no session check, and the CID is not used for courses at all.
+Trade-off: electives outside the programme year's schedule are missing.
+See docs/backend-contract.md.
+
+## Open
+
+- **Per-student courses.** Needs the student's own registrations, which
+  are personal data: only through a server that checks the host's session
+  token (add `token` to `StudentIdentity` then).
 - **Storing courses with evaluations.** Course codes would make results far
   more useful, but a small course can identify a student. Decide on a
   minimum group size before adding courses to `EvaluationPayload`.
-- **Program and study year.** Still host-provided (`studentContext`); check
-  whether TimeEdit or Kårappen's profile is the better source.
+- **Program and study year.** Host-provided (`studentContext` and the
+  course lookup's `ProgrammeGroup`); the host needs the programme *code*
+  (TKDAT), not its name.
