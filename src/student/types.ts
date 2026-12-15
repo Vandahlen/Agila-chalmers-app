@@ -24,10 +24,21 @@ export interface StudentCourse {
 }
 
 /**
- * Looks up a student's current courses. Implemented against TimeEdit
- * once the API format is known - same swappable-repository pattern as
- * IEvaluationRepository.
+ * The student's programme and year, e.g. { programme: 'TKDAT', year: 2 }
+ * (Datateknik, year 2). Host-provided, like `studentContext`.
+ */
+export interface ProgrammeGroup {
+  /** Chalmers programme code, e.g. "TKDAT". */
+  programme: string;
+  year: number;
+}
+
+/**
+ * Looks up the current courses of a programme year. Keyed on the
+ * programme group, not the CID: course schedules are public, so the
+ * lookup needs no personal data. Same swappable-repository pattern as
+ * IEvaluationRepository; see docs/backend-contract.md.
  */
 export interface ICourseRepository {
-  getCourses(student: StudentIdentity): Promise<StudentCourse[]>;
+  getCourses(group: ProgrammeGroup): Promise<StudentCourse[]>;
 }
