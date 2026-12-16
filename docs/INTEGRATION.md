@@ -22,6 +22,9 @@ manages listings and the evaluation.
   `@react-navigation/native-stack`, `react-native-screens` and
   `react-native-url-polyfill`.
 - **A `SafeAreaProvider`** at the root of the host app.
+- **Android permission `VIBRATE`** in the host's `AndroidManifest.xml`. The
+  evaluation vibrates briefly when an answer is picked; without the
+  permission Android refuses and the app shows an error.
 - **Language:** pass Kårappen's language (`'sv'` or `'en'`) as `lang` to
   each module's provider (or to the job market's `App`). The module then
   follows it. Without it, each module keeps its own setting, Swedish by
