@@ -32,6 +32,7 @@ export interface Translation {
   surveyProgress: (step: number, total: number) => string;
   surveyTextPlaceholder: string;
   surveyTextAccessibilityLabel: string;
+  surveyScaleOptionLabel: (value: number, max: number) => string;
 
   demoNotifTitle: string;
   demoNotifBody: string;
@@ -69,6 +70,7 @@ export const translations: Record<Language, Translation> = {
     surveyProgress: (step, total) => `Question ${step} of ${total}`,
     surveyTextPlaceholder: 'Type your answer',
     surveyTextAccessibilityLabel: 'Free-text answer',
+    surveyScaleOptionLabel: (value, max) => `${value} of ${max}`,
 
     demoNotifTitle: 'Weekly study check-in',
     demoNotifBody: 'Tell us how this week went - takes about a minute.',
@@ -104,6 +106,7 @@ export const translations: Record<Language, Translation> = {
     surveyProgress: (step, total) => `Fråga ${step} av ${total}`,
     surveyTextPlaceholder: 'Skriv ditt svar',
     surveyTextAccessibilityLabel: 'Fritextsvar',
+    surveyScaleOptionLabel: (value, max) => `${value} av ${max}`,
 
     demoNotifTitle: 'Veckans studiekoll',
     demoNotifBody: 'Berätta hur veckan har varit - tar ungefär en minut.',
