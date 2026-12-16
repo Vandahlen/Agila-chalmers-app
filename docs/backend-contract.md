@@ -74,6 +74,9 @@ Returns the **active** questions, sorted by `order_index` ascending.
   (Supabase uses 10 kB; the app limits each text answer to 1000
   characters). Reject with an error, but expect the app to retry
   queued payloads, so limits must be loose enough for real answers.
+- **Delete after two years.** Responses older than two years (by when
+  the backend received them, not the phone's `submitted_at`) are deleted.
+  Supabase does this nightly with `supabase/retention.sql`.
 - **Limit abuse.** With only a public app key, anyone can submit
   unlimited responses. A backend with student sessions should require
   one for submitting, with a per-student-per-week limit enforced in a

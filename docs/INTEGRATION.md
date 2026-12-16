@@ -102,12 +102,13 @@ Everything runs on one Supabase project:
   three modules.
 - **Rules** live in the database, not the app: the public sees published,
   current listings only; only listed admins write; evaluation answers must
-  match real questions and carry no identity.
+  match real questions, carry no identity and are deleted after two years.
 
 ### Setup, once
 
 1. In the SQL editor, run `supabase/schema.sql` from the job market and
-   evaluation repositories, then the job market's `supabase/evaluation-admin.sql`.
+   evaluation repositories, then the job market's `supabase/evaluation-admin.sql`
+   and the evaluation's `supabase/retention.sql` (deletes answers after two years).
 2. Add admins as the job market README describes (dashboard user + one
    `insert` into `listing_admins`).
 3. Set the edge function's secrets and deploy it, as the study rooms README
