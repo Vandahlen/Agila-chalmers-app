@@ -30,8 +30,6 @@ create table if not exists public.evaluation_responses (
 
 -- Shape checks on what the public app key may insert. NOT VALID: applies
 -- to new rows only, so re-running never fails on existing data.
--- ponytail: answer question_ids aren't checked against evaluation_questions
--- (needs a trigger); add one if junk ids show up in results.
 do $$ begin
   alter table public.evaluation_responses add constraint responses_study_year_check
     check (study_year between 1 and 10) not valid;
@@ -66,9 +64,29 @@ create policy "Public can read active questions"
   to anon, authenticated
   using (is_active);
 
+-- True when every answer names an existing question. security definer so
+-- it also sees deactivated questions (the app key can't), so answers
+-- queued offline before a question was switched off still go through.
+-- A deleted question still blocks them: deactivate questions, don't delete.
+create or replace function public.answers_match_questions(answers jsonb)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (
+    select 1 from jsonb_array_elements(answers) a
+    where not exists (
+      select 1 from public.evaluation_questions q
+      where q.id::text = a ->> 'question_id'
+    )
+  );
+$$;
+
 -- Insert only: the app key can submit but never read responses back.
 -- Read results with the service role (dashboard / SQL editor).
 create policy "Public can submit responses"
   on public.evaluation_responses for insert
   to anon, authenticated
-  with check (true);
+  with check (public.answers_match_questions(answers));

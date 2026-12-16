@@ -46,6 +46,9 @@ Returns the **active** questions, sorted by `order_index` ascending.
 ```
 
 - `answer_value` is a number for `scale` questions and a string otherwise.
+- Every `question_id` must be an existing question. Reject the whole
+  payload otherwise. Don't delete questions that may still have queued
+  answers; deactivate them.
 - `notification_id` is only for the app's own bookkeeping, such as
   retries. Don't store it next to the answers: if notifications are
   per-student, it would make responses traceable.
