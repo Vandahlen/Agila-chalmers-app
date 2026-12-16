@@ -1,7 +1,7 @@
 module.exports = {
   preset: '@react-native/jest-preset',
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-native-async-storage)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|react-native-safe-area-context|@react-native-async-storage)/)',
   ],
   setupFiles: ['./jest.setup.js'],
   // kar-ui-kit is a `file:` dep resolved via a symlink and ships its own
