@@ -52,6 +52,7 @@ const QuestionInput: React.FC<QuestionInputProps> = ({
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected }}
+              accessibilityLabel={t.surveyScaleOptionLabel(n, max)}
             >
               <ChalmersText
                 variant="paragraph1"
