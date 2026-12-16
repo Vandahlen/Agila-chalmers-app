@@ -1,3 +1,5 @@
+> **Embedding the modules in Kårappen:** see [docs/INTEGRATION.md](docs/INTEGRATION.md), one page for all three modules.
+
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
 # Getting Started
