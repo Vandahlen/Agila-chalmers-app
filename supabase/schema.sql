@@ -90,3 +90,22 @@ create policy "Public can submit responses"
   on public.evaluation_responses for insert
   to anon, authenticated
   with check (public.answers_match_questions(answers));
+
+-- Starter questions, inserted only into an empty table so re-running never
+-- duplicates or overwrites edits. Every question must be answered in the
+-- app, so the free-text one asks for something everyone can answer.
+insert into public.evaluation_questions
+  (order_index, question_text, question_type, options, scale_min, scale_max, helper_text)
+select * from (values
+  (1, 'Hur har din studievecka varit överlag?', 'scale', null::text[], 1, 5,
+      '1 = mycket dålig, 5 = mycket bra'),
+  (2, 'Hur har arbetsbelastningen varit den här veckan?', 'scale', null, 1, 5,
+      '1 = för låg, 3 = lagom, 5 = för hög'),
+  (3, 'Hur många timmar har du studerat utöver schemalagd tid?', 'single_choice',
+      array['0–5', '6–10', '11–20', 'Mer än 20'], null, null, null),
+  (4, 'Hur mår du just nu?', 'scale', null, 1, 5,
+      '1 = mycket dåligt, 5 = mycket bra'),
+  (5, 'Vad har varit mest utmanande den här veckan?', 'text', null, null, null,
+      'Skriv inget som kan identifiera dig eller någon annan.')
+) as q(order_index, question_text, question_type, options, scale_min, scale_max, helper_text)
+where not exists (select 1 from public.evaluation_questions);
