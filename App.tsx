@@ -18,13 +18,13 @@ import React, { useCallback, useState } from 'react';
 import {
   FlatList,
   RefreshControl,
-  SafeAreaView,
   StyleSheet,
   StatusBar,
   TouchableOpacity,
   useColorScheme,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import NotificationItem from './src/weekly-evaluation/components/NotificationItem';
 import EvaluationIntroCard from './src/weekly-evaluation/components/EvaluationIntroCard';
@@ -150,6 +150,7 @@ function AppContent(): React.JSX.Element {
 // section when it embeds this module.
 function App(): React.JSX.Element {
   return (
+    <SafeAreaProvider>
     <ThemeProvider section="extra">
       <ChalmersBackground>
       <I18nProvider>
@@ -157,6 +158,7 @@ function App(): React.JSX.Element {
       </I18nProvider>
       </ChalmersBackground>
     </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 
