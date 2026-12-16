@@ -109,3 +109,30 @@ select * from (values
       'Skriv inget som kan identifiera dig eller någon annan.')
 ) as q(order_index, question_text, question_type, options, scale_min, scale_max, helper_text)
 where not exists (select 1 from public.evaluation_questions);
+
+-- English versions (optional): the app shows them to English users and
+-- falls back to Swedish. options_en labels `options` in the same order;
+-- answers always store the Swedish option so both languages count together.
+alter table public.evaluation_questions add column if not exists question_text_en text;
+alter table public.evaluation_questions add column if not exists helper_text_en text;
+alter table public.evaluation_questions add column if not exists options_en text[];
+
+-- Translations for the starter questions; only fills empty ones, so
+-- re-running never overwrites an edited translation.
+update public.evaluation_questions q
+set question_text_en = coalesce(q.question_text_en, t.text_en),
+    helper_text_en = coalesce(q.helper_text_en, t.helper_en),
+    options_en = coalesce(q.options_en, t.options_en)
+from (values
+  ('Hur har din studievecka varit överlag?', 'How has your study week been overall?',
+      '1 = very bad, 5 = very good', null::text[]),
+  ('Hur har arbetsbelastningen varit den här veckan?', 'How heavy has the workload been this week?',
+      '1 = too light, 3 = about right, 5 = too heavy', null),
+  ('Hur många timmar har du studerat utöver schemalagd tid?',
+      'How many hours have you studied outside scheduled time?', null,
+      array['0–5', '6–10', '11–20', 'More than 20']),
+  ('Hur mår du just nu?', 'How are you feeling right now?', '1 = very bad, 5 = very good', null),
+  ('Vad har varit mest utmanande den här veckan?', 'What has been most challenging this week?',
+      'Don''t write anything that could identify you or anyone else.', null)
+) as t(text_sv, text_en, helper_en, options_en)
+where q.question_text = t.text_sv;

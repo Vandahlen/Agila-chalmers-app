@@ -20,6 +20,25 @@ export interface Question {
   scale_max?: number;
   /** Optional helper text shown under the question. */
   helper_text?: string;
+  /** Optional English versions; Swedish is shown where one is missing. */
+  question_text_en?: string | null;
+  helper_text_en?: string | null;
+  /** English labels for `options`, same order. Answers store the Swedish option. */
+  options_en?: string[] | null;
+}
+
+/**
+ * The question's text in the user's language, falling back to Swedish.
+ * Choice answers always store the Swedish option, so results from both
+ * languages count together.
+ */
+export function localizeQuestion(question: Question, lang: 'en' | 'sv') {
+  const en = lang === 'en';
+  return {
+    text: (en && question.question_text_en) || question.question_text,
+    helper: (en && question.helper_text_en) || question.helper_text,
+    optionLabel: (option: string, index: number) => (en && question.options_en?.[index]) || option,
+  };
 }
 
 /** A single answered question, submitted as part of the payload. */
