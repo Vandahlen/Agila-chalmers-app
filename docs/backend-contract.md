@@ -31,6 +31,10 @@ Returns the **active** questions, sorted by `order_index` ascending.
 - `options` is for `single_choice` only. `scale_min` and `scale_max` are
   for `scale` only, and default to 1–5.
 - `helper_text` is optional.
+- Optional English versions: `question_text_en`, `helper_text_en`, and
+  `options_en` (labels for `options`, same order). English users see them
+  where set and Swedish otherwise. A choice answer always stores the
+  Swedish option.
 - Throw on failure. The screen shows an error state with a retry.
 
 ### `submitEvaluation(payload): Promise<void>`

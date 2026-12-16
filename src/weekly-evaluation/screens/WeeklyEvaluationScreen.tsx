@@ -18,7 +18,7 @@ import { View, StyleSheet, ScrollView, ActivityIndicator, Vibration } from 'reac
 import { ChalmersText, ChalmersButton, colors, spacing, useTheme } from 'kar-ui-kit';
 import QuestionInput from '../components/QuestionInput';
 import { useI18n } from '../i18n/I18nContext';
-import { IEvaluationRepository } from '../types/evaluation';
+import { IEvaluationRepository, localizeQuestion } from '../types/evaluation';
 import { useWeeklyEvaluation, StudentContext } from '../hooks/useWeeklyEvaluation';
 
 export type { StudentContext };
@@ -43,7 +43,7 @@ const WeeklyEvaluationScreen: React.FC<WeeklyEvaluationScreenProps> = ({
   onCancel,
 }) => {
   const theme = useTheme();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const {
     loadState,
     questions,
@@ -108,6 +108,8 @@ const WeeklyEvaluationScreen: React.FC<WeeklyEvaluationScreenProps> = ({
     );
   }
 
+  const localized = localizeQuestion(currentQuestion, lang);
+
   return (
     <ScrollView
       style={styles.container}
@@ -127,16 +129,16 @@ const WeeklyEvaluationScreen: React.FC<WeeklyEvaluationScreenProps> = ({
       </View>
 
       <ChalmersText variant="heading1" style={styles.questionText}>
-        {currentQuestion.question_text}
+        {localized.text}
       </ChalmersText>
 
-      {currentQuestion.helper_text && (
+      {localized.helper && (
         <ChalmersText
           variant="paragraph2"
           color={theme.subText}
           style={styles.helperText}
         >
-          {currentQuestion.helper_text}
+          {localized.helper}
         </ChalmersText>
       )}
 

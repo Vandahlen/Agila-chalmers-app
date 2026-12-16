@@ -9,7 +9,7 @@ import React from 'react';
 import { Pressable, StyleSheet, TextInput, View, Vibration } from 'react-native';
 import { ChalmersText, colors, radii, spacing, useTheme } from 'kar-ui-kit';
 import { useI18n } from '../i18n/I18nContext';
-import { Question } from '../types/evaluation';
+import { Question, localizeQuestion } from '../types/evaluation';
 
 export interface QuestionInputProps {
   question: Question;
@@ -25,7 +25,7 @@ const QuestionInput: React.FC<QuestionInputProps> = ({
   onChange,
 }) => {
   const theme = useTheme();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const handleSelect = (next: string | number) => {
     Vibration.vibrate(SELECTION_HAPTIC_MS);
@@ -69,7 +69,7 @@ const QuestionInput: React.FC<QuestionInputProps> = ({
   if (question.question_type === 'single_choice') {
     return (
       <View style={styles.choiceList}>
-        {(question.options ?? []).map((option) => {
+        {(question.options ?? []).map((option, index) => {
           const selected = value === option;
           return (
             <Pressable
@@ -87,7 +87,7 @@ const QuestionInput: React.FC<QuestionInputProps> = ({
                 variant="paragraph1"
                 color={selected ? theme.primary : theme.text}
               >
-                {option}
+                {localizeQuestion(question, lang).optionLabel(option, index)}
               </ChalmersText>
             </Pressable>
           );
