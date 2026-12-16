@@ -22,6 +22,10 @@ manages listings and the evaluation.
   `@react-navigation/native-stack`, `react-native-screens` and
   `react-native-url-polyfill`.
 - **A `SafeAreaProvider`** at the root of the host app.
+- **Language:** pass Kårappen's language (`'sv'` or `'en'`) as `lang` to
+  each module's provider (or to the job market's `App`). The module then
+  follows it. Without it, each module keeps its own setting, Swedish by
+  default.
 - **Settings** through `react-native-dotenv` (`@env`): `SUPABASE_URL` and
   `SUPABASE_ANON_KEY` (study rooms, evaluation), `API_URL` and `API_KEY`
   (job market: the same Supabase project). Only the public anon key goes in
@@ -30,7 +34,7 @@ manages listings and the evaluation.
 ## Study rooms
 
 ```tsx
-<I18nProvider>  {/* from the module's i18n/I18nContext */}
+<I18nProvider lang={kårappenLang}>  {/* from the module's i18n/I18nContext */}
   <StudyRoomsScreen
     repository={createTimeEditStudyRoomRepository(
       createHttpTimeEditLoaders({
@@ -57,7 +61,7 @@ owns the notification:
 2. **Screen:**
 
    ```tsx
-   <I18nProvider>  {/* from src/weekly-evaluation/i18n/I18nContext */}
+   <I18nProvider lang={kårappenLang}>  {/* from src/weekly-evaluation/i18n/I18nContext */}
      <WeeklyEvaluationScreen
        repository={createSupabaseEvaluationRepository(postgrest)}  // postgrest from src/config/supabase
        notificationId={id}
@@ -80,7 +84,7 @@ notification, a fixed student and its own language toggle.
 ## Job market
 
 ```tsx
-<App program="D" />  // the student's programme code; omit when nobody is signed in
+<App program="D" lang={kårappenLang} />  // programme code; omit it when nobody is signed in
 ```
 
 `App` brings its own providers and navigation stack (feed → detail).
@@ -120,9 +124,6 @@ written directly against Supabase and would be replaced, not adapted.
 
 ## Known gaps for the host
 
-- **Three language switches.** Each module keeps its own Swedish/English
-  state, defaulting to Swedish. The host can't set the language from
-  outside yet. A `lang` prop on each module's provider would fix that.
 - **Programme formats differ.** Study rooms and the evaluation's timing use
   the TimeEdit programme code and year (`TKDAT`, `2`). The job market uses
   the programme code on its listings (`D`, `IT`). The host maps the
